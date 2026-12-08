@@ -2,12 +2,14 @@
 
 CLI and stdio MCP that pulls Instagram reel/post comments and writes markdown
 or JSON, in the same shape as [yt-md](https://github.com/puppe1990/yt-md)
-comments.
+comments. A profile argument (`@user` or `instagram.com/user`) dumps one
+comments file per grid post, like yt-md's channel dump.
 
 [![CI](https://github.com/puppe1990/ig-md/actions/workflows/ci.yml/badge.svg)](https://github.com/puppe1990/ig-md/actions/workflows/ci.yml)
 
 It talks to logged-in `www.instagram.com` GraphQL (`PolarisPostComments*`
-RelayModern queries) with a session cookie. Node 22+.
+and `PolarisProfilePosts*` RelayModern queries) with a session cookie.
+Node 22+.
 
 ## Install
 
@@ -47,6 +49,27 @@ node src/cli.js Dfsg3wupalP --no-replies
 ```
 
 Without `-o`, the markdown goes to stdout.
+
+## Profile dump
+
+Accepts `@username` and `https://www.instagram.com/username/`. Lists the
+grid (`PolarisProfilePostsQuery`, then
+`PolarisProfilePostsTabContentQuery_connection`) and writes one comments
+file per post. Resume skips an existing `{shortcode}.md` (or `.json` with
+`--json`). `--limit` caps posts. `--sleep` pauses between posts.
+
+```bash
+node src/cli.js @preta.1961 -o preta.1961
+node src/cli.js https://www.instagram.com/preta.1961/ --limit 12 --sleep 0.4
+```
+
+Without `-o`, files go into a folder named after the username. Logs:
+
+```
+listados 2 posts de @preta.1961
+ok 1/2 DW4vveRluEo
+pulo 2/2 DNYHBPERM5J já existe
+```
 
 ## JSON
 
@@ -129,17 +152,20 @@ stopped early.
 
 ## Flags
 
-| Flag             | Default | Effect                            |
-| ---------------- | ------- | --------------------------------- |
-| `-o`, `--output` | stdout  | Write the file                    |
-| `--json`         | off     | JSON document instead of markdown |
-| `--sort ORDER`   | `top`   | `top` (principais) or `newest`    |
-| `--limit N`      | all     | Stop after N parent threads       |
-| `--no-replies`   | off     | Skip child-comment GraphQL        |
+| Flag             | Default | Effect                                      |
+| ---------------- | ------- | ------------------------------------------- |
+| `-o`, `--output` | stdout  | Write the file (or DIR on a profile dump)   |
+| `--json`         | off     | JSON document instead of markdown           |
+| `--sort ORDER`   | `top`   | `top` (principais) or `newest`              |
+| `--limit N`      | all     | Parent threads (or posts on a profile dump) |
+| `--sleep S`      | `0`     | Pause in seconds between profile posts      |
+| `--no-replies`   | off     | Skip child-comment GraphQL                  |
 
 ## MCP
 
-Stdio server name `ig-md`, tool `ig_comments`.
+Stdio server name `ig-md`, tools `ig_comments` and `ig_profile_posts`.
+
+`ig_comments`:
 
 | Arg       | Default    | Notes                                  |
 | --------- | ---------- | -------------------------------------- |
@@ -148,6 +174,13 @@ Stdio server name `ig-md`, tool `ig_comments`.
 | `sort`    | `top`      | `top` or `newest`                      |
 | `limit`   | all        | Parent threads                         |
 | `replies` | `true`     | Child comments                         |
+
+`ig_profile_posts`:
+
+| Arg     | Default  | Notes                                   |
+| ------- | -------- | --------------------------------------- |
+| `url`   | required | `@usuario` or `instagram.com/{usuario}` |
+| `limit` | all      | Grid posts                              |
 
 Grok:
 

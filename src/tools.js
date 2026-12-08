@@ -1,6 +1,7 @@
 import { fetchCommentThread } from './comments.js'
 import { renderJson, renderJsonText } from './json.js'
 import { renderMarkdown } from './markdown.js'
+import { fetchProfilePosts } from './posts.js'
 
 function optionsFromArgs(args, opts) {
   return {
@@ -25,4 +26,16 @@ export async function igComments(args, opts = {}) {
 export function renderThread(thread, format) {
   if (format === 'json') return renderJsonText(thread)
   return renderMarkdown(thread)
+}
+
+/** Profile grid posts. limit cuts the timeline.
+ * @example await igProfilePosts({ url: '@preta.1961' }, opts)
+ */
+export async function igProfilePosts(args, opts = {}) {
+  return fetchProfilePosts(args.url, {
+    fetchImpl: opts.fetchImpl,
+    configPath: opts.configPath,
+    env: opts.env,
+    limit: args.limit,
+  })
 }
