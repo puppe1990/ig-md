@@ -5,7 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 
-import { igComments } from './tools.js'
+import { igComments, igProfilePosts } from './tools.js'
 
 export function buildTools(deps = {}) {
   const opts = () => ({
@@ -30,6 +30,16 @@ export function buildTools(deps = {}) {
       },
       run: async (args) => igComments(args, opts()),
     },
+    {
+      name: 'ig_profile_posts',
+      description:
+        'Lista os posts do grid de um perfil Instagram (@usuario ou URL instagram.com/{usuario}).',
+      schema: {
+        url: z.string().describe('URL instagram.com/{usuario} ou @usuario'),
+        limit: z.number().int().positive().optional().describe('para a grade após N posts'),
+      },
+      run: async (args) => igProfilePosts(args, opts()),
+    },
   ]
 }
 
@@ -53,7 +63,7 @@ function registerIgTool(server, tool) {
   })
 }
 
-/** Stdio MCP with ig_comments. Inject fetchImpl in tests.
+/** Stdio MCP with ig_comments and ig_profile_posts. Inject fetchImpl in tests.
  * @example createServer({ fetchImpl, configPath, env: {} })
  */
 export function createServer(deps = {}) {

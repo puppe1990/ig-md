@@ -1,6 +1,6 @@
 # ig-md — regras pra agentes
 
-CLI + MCP stdio que puxa comentários de reel/post do Instagram (web GraphQL Polaris) e grava markdown ou JSON no estilo yt-md. Skill `/ig-md`. Sem scraping de perfil, sem postar, sem cookie no log.
+CLI + MCP stdio que puxa comentários de reel/post do Instagram (web GraphQL Polaris) e grava markdown ou JSON no estilo yt-md. Dump de perfil (`@usuario`) lista o grid e grava um arquivo por post. Skill `/ig-md`. Sem postar, sem cookie no log.
 
 ## Comandos
 
@@ -11,7 +11,7 @@ npm run lint
 npm run format:check
 npm run ci          # prettier + lint + test
 npm start           # stdio MCP
-node src/cli.js <url|shortcode> [--json]
+node src/cli.js <url|shortcode|@usuario> [--json] [-o FILE|DIR] [--sleep S]
 ```
 
 Pre-commit: lint-staged + `npm test`. CI GitHub Actions = `npm run ci`.
@@ -43,21 +43,23 @@ Pre-commit: lint-staged + `npm test`. CI GitHub Actions = `npm run ci`.
 - `fetchImpl` injetado em client/comments/tools. Default: `fetch`.
 - Cookie só em `src/config.js` (`loadIgConfig` / `requireIgAuth`).
 - Não logar cookie, csrf, `fb_dtsg`, `lsd`, `sessionid`.
-- `doc_id` em `src/constants.js` (captura 2026-12-01; eles rotacionam).
+- `doc_id` em `src/constants.js` (comentários 2026-12-01, grade 2026-12-08; eles rotacionam).
 
 ## Structure
 
 ```
 src/shortcode.js  URL /reel(s)|/p/|/tv/ e media_id
+src/profile.js    @usuario / instagram.com/{usuario}
 src/config.js     IG_COOKIE / ~/.config/instagram/config.json
 src/session.js    csrf/lsd/dtsg/jazoest + og:title
 src/client.js     GET HTML + POST /api/graphql
 src/comments.js   popover → container → pagination → child
+src/posts.js      PolarisProfilePostsQuery + connection
 src/markdown.js   cabeçalho PT-BR
 src/json.js       documento estilo yt-md
-src/tools.js      ig_comments
+src/tools.js      ig_comments, ig_profile_posts
 src/index.js      stdio MCP name ig-md
-src/cli.js        bin ig-md
+src/cli.js        bin ig-md (post único ou dump de perfil)
 test/             node:test
 ```
 

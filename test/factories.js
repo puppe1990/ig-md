@@ -45,6 +45,42 @@ export function commentNode(overrides = {}) {
   }
 }
 
+export function feedNode(overrides = {}) {
+  const code = overrides.code ?? faker.string.alphanumeric({ length: 11 })
+  const pk = overrides.pk ?? String(faker.number.int({ min: 1e12, max: 9e15 }))
+  return {
+    code,
+    pk,
+    id: overrides.id ?? `${pk}_1`,
+    caption: { text: overrides.caption ?? faker.lorem.sentence() },
+    taken_at: overrides.taken_at ?? 1775685601,
+    product_type: overrides.product_type ?? 'feed',
+    media_type: overrides.media_type ?? 1,
+    comment_count: overrides.comment_count ?? 0,
+    like_count: overrides.like_count ?? 0,
+    user: {
+      pk: overrides.userId ?? '529026681',
+      username: overrides.username ?? 'preta.1961',
+    },
+  }
+}
+
+export function feedPayload(nodes, { cursor = null, hasNext = false } = {}) {
+  return {
+    data: {
+      xdt_api__v1__feed__user_timeline_graphql_connection: {
+        edges: nodes.map((node) => ({ node })),
+        page_info: {
+          end_cursor: cursor,
+          has_next_page: hasNext,
+          has_previous_page: false,
+          start_cursor: null,
+        },
+      },
+    },
+  }
+}
+
 export function connectionPayload(nodes, { cursor = null, hasNext = false, kind = 'parent' } = {}) {
   const connection = {
     edges: nodes.map((node) => ({ node })),
